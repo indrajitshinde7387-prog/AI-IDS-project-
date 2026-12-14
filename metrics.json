@@ -1,0 +1,34 @@
+{
+  "best": "Random Forest",
+  "results": {
+    "Decision Tree": {
+      "accuracy": 0.9997,
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f1": 0.9997
+    },
+    "Random Forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.9997,
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f1": 0.9997
+    }
+  },
+  "importance": {
+    "pkt_count": 0.15148988605924674,
+    "byte_count": 0.038302840089308114,
+    "avg_pkt_size": 0.15079116320621208,
+    "pkt_rate": 0.162766092863778,
+    "unique_dst_ports": 0.138475950814438,
+    "unique_dst_ips": 0.00625176993090063,
+    "syn_count": 0.2548501710635995,
+    "udp_count": 0.07030988016149706,
+    "dns_count": 0.02676224581102001
+  }
+}

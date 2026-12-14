@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-IDS Dashboard</title>
+<style>
+:root{--bg:#0b1220;--card:#131c31;--tx:#e6edf7;--mut:#8da0bf;--ln:#22304d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--tx)}
+header{padding:16px 22px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:6px;animation:p 1.5s infinite}
+@keyframes p{50%{opacity:.3}}
+main{padding:18px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.card h2{font-size:13px;color:var(--mut);margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.big{font-size:42px;font-weight:700}.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--ln)}
+.tag{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.critical{background:#7b1e2b}.high{background:#8a4b12}.medium{background:#7a6a12}
+.bar{height:16px;border-radius:4px;background:#3b82f6;margin:4px 0}.row{font-size:12px;color:var(--mut)}
+.scroll{overflow-x:auto}img{max-width:100%;border-radius:8px;background:#fff}
+</style></head><body>
+<header><h1>🛡️ AI-Powered Intrusion Detection System</h1><span><span class="dot"></span>Live</span></header>
+<main>
+<div class="card"><h2>Total Alerts</h2><div class="big" id="total">0</div></div>
+<div class="card"><h2>Attacks by Type</h2><div id="types"></div></div>
+<div class="card"><h2>Top Attacker IPs</h2><div id="top"></div></div>
+<div class="card"><h2>Model Comparison</h2><div class="scroll"><table id="models"></table></div></div>
+<div class="card"><h2>Confusion Matrix</h2><img src="/cm.png" alt="confusion matrix"></div>
+<div class="card wide"><h2>Live Alerts</h2><div class="scroll"><table><thead><tr><th>Time</th><th>Source IP</th><th>Attack</th><th>Severity</th><th>Conf.</th><th>Action</th></tr></thead><tbody id="alerts"></tbody></table></div></div>
+</main>
+<script>
+const j=u=>fetch(u).then(r=>r.json());
+async function tick(){
+ const s=await j('/api/stats');document.getElementById('total').textContent=s.total;
+ const mx=Math.max(1,...Object.values(s.by_attack));
+ document.getElementById('types').innerHTML=Object.entries(s.by_attack).map(([k,v])=>`<div class="row">${k} (${v})</div><div class="bar" style="width:${v/mx*100}%"></div>`).join('')||'No alerts yet';
+ document.getElementById('top').innerHTML=s.top_sources.map(t=>`<div class="row">${t.src_ip} — ${t.n} alerts</div>`).join('')||'—';
+ const a=await j('/api/alerts');
+ document.getElementById('alerts').innerHTML=a.map(x=>`<tr><td>${new Date(x.ts*1000).toLocaleTimeString()}</td><td>${x.src_ip}</td><td>${x.attack}</td><td><span class="tag ${x.severity}">${x.severity}</span></td><td>${(x.confidence*100).toFixed(0)}%</td><td>${x.action}</td></tr>`).join('');
+}
+async function models(){const m=await j('/api/model');if(!m.results)return;
+ document.getElementById('models').innerHTML='<tr><th>Model</th><th>Acc</th><th>Prec</th><th>Rec</th><th>F1</th></tr>'+Object.entries(m.results).map(([k,v])=>`<tr><td>${k}${k==m.best?' ⭐':''}</td><td>${v.accuracy}</td><td>${v.precision}</td><td>${v.recall}</td><td>${v.f1}</td></tr>`).join('')}
+models();tick();setInterval(tick,2000);
+</script></body></html>
